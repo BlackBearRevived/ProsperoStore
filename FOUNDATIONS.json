@@ -1,6 +1,6 @@
 [
   {
-    "repository": "https://github.com/blackbearreloaded/ps5-native-app-boilerplate",
+    "repository": "https://github.com/BlackBearRevived/ps5-native-app-boilerplate",
     "commit": "e6d1109166c29d96f0b7bad41779285bc0752553",
     "overlays": [
       {
@@ -53,7 +53,7 @@
       ".clang-format": "a50f76a95278c40be80009087751cca989ab2585cb4a4fd3e6be200c12e0f6ae",
       ".clang-tidy": "ae89f6c9302fb4031e755fdce925bf0d38b3189072b90f5a3180f064ec2c0b7d",
       ".env.example": "2da936601995ca1834d7edc7f45e585c4d92ce8221ffd9bde7810fed89f487ac",
-      ".github/workflows/tooling.yml": "f534d6a14059c291a33c7916d4688dbfc3916f15662a55d5cfeac82529df929a",
+      ".github/workflows/tooling.yml": "2b0702b65a5edbbb29c0844a82406221b60590a4a2381f2aa964409eec0360f4",
       ".gitignore": "ccbdea5397c44a74a6271be9794255013deae8a666f82734296f84cbb7ca0017",
       "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "build.ps1": "0f14cb6c36845ee8d54269e0a86e82a2171f225ad9109e32c66604c3f544c536",
@@ -147,7 +147,7 @@
       "tooling/native/self_container.hpp": "c06a754fb6897b816154a598cdc7413dcbb2260baed54e00d8e854bbed9b7100",
       "tooling/prospero-clang18": "15dd5f73472f5a1cfed9e974f550bddf1cec5f2136ec5ffe062a764b1c45b48a",
       "tools/build-host-tools.sh": "c3ea9578eb9e86655ecf81d4b4c2847a2a58630aa6c935289156271295cd3912",
-      "tools/build-lapy-helper.py": "6633b6bb134592b1bb001bc39049c69d8c8572d0ee9f0b221826c463fbb3f60a",
+      "tools/build-lapy-helper.py": "6608aff331cf4fa2a4e6a40939a1da93f30e6540556f18484dbbeadab933f7b6",
       "tools/build-tests.sh": "f00a3a1b0a0bd3a38264c051a0c70485c6c7c58d8e61e9d6582d72252fa5c7f8",
       "tools/check-headers.ps1": "b75d2c4855a6ed59beb520a7bedf0838bb81a34cf1a10828a1071dfacbb0795a",
       "tools/deploy.sh": "a8a30b440e208d424a8fe778f65868509d2112b1ab7d8aa4e5bdbc1ad1d19022",
@@ -176,7 +176,7 @@
       "examples/sandbox-elevation/elevation.hpp": "Diagnostics only: elevation::step() and step_code() report the last step request() reached. Store-only until the boilerplate kit takes it.",
       "examples/sandbox-elevation/src/elevation.cpp": "Diagnostics only: elevation::step() and step_code() report the last step request() reached. Store-only until the boilerplate kit takes it.",
       "tools/build-lapy-helper.py": "Lapy helper from blackbearreloaded/PS5-Lapy-JB-Daemon 57fcc19 (our donor-release fix, upstream PR 48, upstream PR 49 for the 32-byte credential attributes, and the guarded target lifetime of upstream PR 50) built with payload SDK v0.42, which knows firmware 13.40 to 13.60. Store-only until upstream merges them.",
-      ".github/workflows/tooling.yml": "The store's own workflow: lint, its tests, the release ZIP only (entries 0777), a pre-release for a v-tag. A pull request's build is named by its number and its own commit (docs/PULL_REQUEST_BUILDS.md). Pushes to main build nothing; a build on main is started by hand. The finished ZIP gets a signed build-provenance attestation (actions/attest, pinned) before the upload, except for a pull request or in a private repository; the build job alone holds id-token: write and attestations: write for it. For a v-tag the release job creates the pre-release, or adds the ZIP and SHA256SUMS to a release that has no ZIP yet; a release that already has a ZIP is left untouched and the run warns. The compiler cache is restored from GitHub's cache or, failing that, from the snapshot file of the build-cache release; a manual run with \"snapshot\" ticked keeps its cache as an artifact, which build-cache.yml publishes.",
+      ".github/workflows/tooling.yml": "The store's own workflow: lint, its tests, the release ZIP and the PS5 package built with a pinned ps5-pkgkit (entries 0777), a pre-release for a v-tag. A pull request's build is named by its number and its own commit (docs/PULL_REQUEST_BUILDS.md). Pushes to main build nothing; a build on main is started by hand. The finished ZIP and PKG get a signed build-provenance attestation (actions/attest, pinned) before the upload, except for a pull request or in a private repository; the build job alone holds id-token: write and attestations: write for it. For a v-tag the release job creates the pre-release, or adds the ZIP and SHA256SUMS to a release that has no ZIP yet; a release that already has a ZIP is left untouched and the run warns. The compiler cache is restored from GitHub's cache or, failing that, from the snapshot file of the build-cache release; a manual run with \"snapshot\" ticked keeps its cache as an artifact, which build-cache.yml publishes.",
       "docs/CONFIGURATION.md": "The store's release is the ZIP only, published by a v-tag (v1.002.003 for contentVersion 01.002.003), not the bare version. No image formats any more: the DEPLOY_FORMAT row is removed.",
       "docs/DEPLOYMENT.md": "The store's release has no .ffpfsc image. No image formats any more: the ffpfsc and ffpkg deploy routes, targets and outputs are gone from the text; the folder is the only thing deployed.",
       "docs/GETTING_STARTED.md": "The store's release is the ZIP and SHA256SUMS only. No image formats any more: the MkPFS and UFS2Tool paragraphs and the ffpfsc, ffpkg and packages commands are removed.",
@@ -199,7 +199,7 @@
     }
   },
   {
-    "repository": "https://github.com/blackbearreloaded/ps5-homebrew-ui",
+    "repository": "https://github.com/BlackBearRevived/ps5-homebrew-ui",
     "commit": "6f11ea5ea8edc496e1f7925b9ca389541ecd0381",
     "overlays": [
       {
@@ -518,7 +518,7 @@
       "third_party/stb/UPSTREAM": "eb56a6230086b3837a77ee0d347136870efec58a28ca686c66f3f2b54baab742",
       "third_party/stb/stb_image_write.h": "cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05",
       "third_party/stb/stb_truetype.h": "ecd30b05e0dd4fea3a13c26810dd9e1992dc379049482c393d5a19e6b5090aab",
-      "tools/fetch-opengl-sdk.sh": "1052f77890ad5ee48cef24c0515ce1c99cc789e8b696efd228a1d462b65a0b16",
+      "tools/fetch-opengl-sdk.sh": "4861716d404507648316209930fb6c034acc3aa9d80500a00141d0d38e5b0ec6",
       "tools/prepare-opengl.sh": "213abeaa87839369754dce5a5df37bbcf5b83404adacc7757975fbf613dca8c4",
       "src/core/image.cpp": "d34bde4d2d46df23d9f40598dce61aeb6f147ecedf77e9a6457b6a5eaa6f4af4",
       "src/core/image.hpp": "ffb5586197d5bccb8b77c6d005c621c8aa7f8386d29395cae842924fc0d4bd91",
