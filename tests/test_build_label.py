@@ -28,7 +28,7 @@ class BuildLabelTests(unittest.TestCase):
 
     def test_release_zip_is_attested_before_upload(self):
         workflow = (ROOT / ".github/workflows/tooling.yml").read_text(encoding="utf-8")
-        # The finished ZIP, and only the ZIP, is attested before it is uploaded: pinned action,
+        # The finished ZIP and PKG are attested before they are uploaded: pinned action,
         # never for a pull request or in a private repository.
         attest = workflow.index("- name: Attest the release ZIP")
         upload = workflow.index("- name: Upload build")
@@ -41,17 +41,22 @@ class BuildLabelTests(unittest.TestCase):
         self.assertIn(
             "if: github.event_name != 'pull_request' && !github.event.repository.private", step
         )
-        self.assertIn("subject-path: dist/${{ env.TITLE_ID }}.zip\n", step)
+        self.assertIn(
+            "subject-path: |\n"
+            "            dist/${{ env.TITLE_ID }}.zip\n"
+            "            dist/${{ env.TITLE_ID }}.pkg\n",
+            step,
+        )
         self.assertNotIn("SHA256SUMS", step)
         build_job = workflow[workflow.index("\n  build:") : workflow.index("\n  release:")]
         for permission in ("contents: read", "id-token: write", "attestations: write"):
             self.assertIn(f"      {permission}\n", build_job)
         self.assertNotIn("id-token", workflow.replace(build_job, ""))
 
-    def test_automation_builds_the_zip_only(self):
+    def test_automation_builds_the_zip_and_pkg(self):
         workflow = (ROOT / ".github/workflows/tooling.yml").read_text(encoding="utf-8")
         self.assertIn("run: make release-zip", workflow)
-        self.assertIn('sha256sum "$TITLE_ID.zip" > SHA256SUMS', workflow)
+        self.assertIn('sha256sum "$TITLE_ID.zip" "$TITLE_ID.pkg" > SHA256SUMS', workflow)
         # The image formats are gone: nothing that builds may name them or their tools again.
         build_files = (
             ".github/workflows/tooling.yml",
