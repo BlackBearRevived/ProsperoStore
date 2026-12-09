@@ -5,9 +5,9 @@ name: Build
 
 # A pull request, a version tag or a run started by hand is linted, tested and built. A tag
 # "v1.000.040" (for contentVersion "01.000.040" in sce_sys/param.json) also publishes a
-# pre-release with the app-folder ZIP and its checksum. The ZIP is the only release file, and
-# every entry in it is stored with permissions 0777: the console only starts an app whose
-# files are open to all.
+# pre-release with the app-folder ZIP, the PS5 package (PKG) built from the same folder, and
+# their checksums. Every entry in the ZIP is stored with permissions 0777: the console only
+# starts an app whose files are open to all.
 on:
   # A build on main is started by hand (Run workflow): pushes to main build nothing.
   push:
@@ -179,17 +179,35 @@ jobs:
               assert meta["contentVersion"] == version, meta["contentVersion"]
               print(f"{archive}: {len(names)} entries, all 0777, version {version}")
           PY
-          sha256sum "$TITLE_ID.zip" > SHA256SUMS
+
+      # A pinned, hash-checked ps5-pkgkit release builds the PS5 package from the same app folder.
+      - name: Install ps5-pkgkit
+        run: |
+          python -m pip install --no-index --no-deps --require-hashes \
+            'https://github.com/BlackBearRevived/ps5-pkgkit/releases/download/v0.2.1/ps5_pkgkit-0.2.1-py3-none-any.whl#sha256=a6cf8633a91871dcb828246d8c8720aec19f279263602dd1b02ec5bbd7333d0d'
+
+      - name: Build and verify the PS5 package
+        run: |
+          ps5-pkgkit build "dist/$TITLE_ID" -o "dist/$TITLE_ID.pkg" --level fast
+          ps5-pkgkit verify "dist/$TITLE_ID.pkg"
+
+      - name: Write the release checksums
+        run: |
+          cd dist
+          sha256sum "$TITLE_ID.zip" "$TITLE_ID.pkg" > SHA256SUMS
           cat SHA256SUMS
 
-      # Signed provenance: this ZIP was built by this workflow from this commit. Anyone can check a
-      # downloaded copy with `gh attestation verify <file> -R <owner>/<repo>`. Not for pull requests
-      # (a fork's run cannot sign), and not in a private repository (the plan does not include it).
-      - name: Attest the release ZIP
+      # Signed provenance: the ZIP and PKG were built by this workflow from this commit. Anyone can
+      # check a downloaded copy with `gh attestation verify <file> -R <owner>/<repo>`. Not for pull
+      # requests (a fork's run cannot sign), and not in a private repository (the plan does not
+      # include it).
+      - name: Attest the release ZIP and PKG
         if: github.event_name != 'pull_request' && !github.event.repository.private
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/${{ env.TITLE_ID }}.zip
+          subject-path: |
+            dist/${{ env.TITLE_ID }}.zip
+            dist/${{ env.TITLE_ID }}.pkg
 
       - name: Upload build
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -197,6 +215,7 @@ jobs:
           name: ${{ steps.label.outputs.artifact }}
           path: |
             dist/${{ env.TITLE_ID }}.zip
+            dist/${{ env.TITLE_ID }}.pkg
             dist/SHA256SUMS
           if-no-files-found: error
           compression-level: 0
@@ -229,9 +248,10 @@ jobs:
           set -euo pipefail
           cd release
           mapfile -t zips < <(find . -type f -name 'PPSA*.zip')
+          mapfile -t pkgs < <(find . -type f -name 'PPSA*.pkg')
           mapfile -t sums < <(find . -type f -name 'SHA256SUMS')
-          if (( ${#zips[@]} != 1 || ${#sums[@]} != 1 )); then
-            echo "Expected exactly one app-folder ZIP and SHA256SUMS." >&2
+          if (( ${#zips[@]} != 1 || ${#pkgs[@]} != 1 || ${#sums[@]} != 1 )); then
+            echo "Expected exactly one app-folder ZIP, one PKG and SHA256SUMS." >&2
             exit 1
           fi
           (cd "$(dirname "${sums[0]}")" && sha256sum -c SHA256SUMS)
@@ -239,7 +259,7 @@ jobs:
           # CI is the source of truth for release files: create the release, or fill one that
           # has no ZIP yet, and never replace a ZIP that is already published.
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" "${zips[0]}" "${sums[0]}" \
+            gh release create "$TAG" "${zips[0]}" "${pkgs[0]}" "${sums[0]}" \
               --repo "$GITHUB_REPOSITORY" \
               --verify-tag \
               --prerelease \
@@ -254,5 +274,5 @@ jobs:
               exit 0
             fi
           done <<< "$existing"
-          # Notes written in advance, or a draft: add the two files, leave title and notes alone.
-          gh release upload "$TAG" "${zips[0]}" "${sums[0]}" --repo "$GITHUB_REPOSITORY"
+          # Notes written in advance, or a draft: add the three files, leave title and notes alone.
+          gh release upload "$TAG" "${zips[0]}" "${pkgs[0]}" "${sums[0]}" --repo "$GITHUB_REPOSITORY"
