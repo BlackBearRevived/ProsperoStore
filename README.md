@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> ProsperoStore has a new owner and maintainer: [@darkxex](https://github.com/darkxex). This repository is archived; development continues at **[darkxex/ProsperoStore](https://github.com/darkxex/ProsperoStore)**.
+
 <p align="center">
   <img src="sce_sys/icon0.png" width="128" alt="ProsperoStore icon">
 </p>
